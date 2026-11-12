@@ -3,17 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Cardápio - Cardápio digital para seu negócio</title>
+    <title>Renascer's Menu - Cardápio digital para seu negócio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        if (localStorage.getItem('renascers-menu-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="/" aria-label="Meu Cardápio">
-            <span class="brand-mark">M</span>
-            <span>meu <strong>cardápio</strong></span>
+        <a class="brand" href="/" aria-label="Renascer's Menu">
+            <span class="brand-mark">R</span>
+            <span>Renascer's <strong>Menu</strong></span>
         </a>
-        <span class="header-note">Cardápios digitais feitos para vender mais</span>
+        <nav class="header-actions">
+            <a class="header-link" href="{{ route('cardapios') }}">Cardápios</a>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Tema escuro</button>
+        </nav>
     </header>
 
     <main class="hero">

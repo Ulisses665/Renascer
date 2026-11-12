@@ -7,6 +7,10 @@ Route::get('/', function () {
     return view('home');
 });
 
+Route::get('/cardapios', function () {
+    return view('cardapios');
+})->name('cardapios');
+
 Route::middleware('auth')->get('/admin', function () {
     return view('admin');
 });
