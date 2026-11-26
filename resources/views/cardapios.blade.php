@@ -22,6 +22,8 @@
         </a>
         <nav class="header-actions">
             <a class="header-link" href="/">Início</a>
+            <a class="header-link" href="{{ route('participantes') }}">Participantes</a>
+            <a class="header-link" href="{{ auth()->check() ? '/admin' : route('login') }}">← Voltar ao menu principal</a>
             <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Tema escuro</button>
         </nav>
     </header>
@@ -33,61 +35,56 @@
             <p>Descubra pratos marcantes de diferentes culturas — da tradição italiana aos sabores do Japão, México, Brasil e Índia.</p>
         </section>
 
+        @if (session('success'))
+            <p class="success-message">{{ session('success') }}</p>
+        @endif
+
         <section class="dish-grid" aria-label="Pratos internacionais">
-            <article class="dish-card featured-dish">
-                <img class="dish-image" src="{{ asset('images/carbonara.jpg') }}" alt="Prato de spaghetti alla carbonara" loading="lazy" decoding="async">
-                <div class="dish-copy">
-                    <span class="dish-origin">🇮🇹 Itália · Roma</span>
-                    <h2>Spaghetti alla Carbonara</h2>
-                    <p>Massa envolvida em ovos, pecorino romano, guanciale e pimenta-do-reino.</p>
-                    <strong class="dish-price">R$ 34,90</strong>
-                </div>
-            </article>
-            <article class="dish-card">
-                <img class="dish-image" src="{{ asset('images/pizza-margherita.jpg') }}" alt="Pizza Margherita com tomate, mozzarella e manjericão" loading="lazy" decoding="async">
-                <div class="dish-copy">
-                    <span class="dish-origin">🇮🇹 Itália · Nápoles</span>
-                    <h2>Pizza Margherita</h2>
-                    <p>Massa artesanal, molho de tomate, mozzarella fresca e manjericão.</p>
-                    <strong class="dish-price">R$ 32,90</strong>
-                </div>
-            </article>
-            <article class="dish-card">
-                <img class="dish-image" src="{{ asset('images/gyoza.jpg') }}" alt="Gyozas douradas servidas em um prato" loading="lazy" decoding="async">
-                <div class="dish-copy">
-                    <span class="dish-origin">🇯🇵 Japão · Tóquio</span>
-                    <h2>Gyoza</h2>
-                    <p>Pastéis dourados recheados com carne suína, repolho e gengibre.</p>
-                    <strong class="dish-price">R$ 22,90</strong>
-                </div>
-            </article>
-            <article class="dish-card">
-                <img class="dish-image" src="{{ asset('images/tacos.jpg') }}" alt="Tacos mexicanos com recheio e acompanhamentos" loading="lazy" decoding="async">
-                <div class="dish-copy">
-                    <span class="dish-origin">🇲🇽 México · Puebla</span>
-                    <h2>Tacos al Pastor</h2>
-                    <p>Tortilhas de milho com carne marinada, abacaxi, cebola e coentro.</p>
-                    <strong class="dish-price">R$ 27,90</strong>
-                </div>
-            </article>
-            <article class="dish-card">
-                <img class="dish-image" src="{{ asset('images/pao-de-queijo.jpg') }}" alt="Pãezinhos de queijo brasileiros recém-assados" loading="lazy" decoding="async">
-                <div class="dish-copy">
-                    <span class="dish-origin">🇧🇷 Brasil · Minas Gerais</span>
-                    <h2>Pão de Queijo</h2>
-                    <p>Porção de pãezinhos quentinhos, feitos com queijo artesanal mineiro.</p>
-                    <strong class="dish-price">R$ 12,90</strong>
-                </div>
-            </article>
-            <article class="dish-card">
-                <img class="dish-image" src="{{ asset('images/butter-chicken.jpg') }}" alt="Butter chicken indiano com molho cremoso e arroz" loading="lazy" decoding="async">
-                <div class="dish-copy">
-                    <span class="dish-origin">🇮🇳 Índia · Nova Délhi</span>
-                    <h2>Butter Chicken</h2>
-                    <p>Frango macio em molho cremoso de tomate e especiarias, com arroz basmati.</p>
-                    <strong class="dish-price">R$ 34,90</strong>
-                </div>
-            </article>
+            @foreach ($dishes as $dish)
+                <article class="dish-card {{ $loop->first ? 'featured-dish' : '' }}">
+                    <img class="dish-image"
+                        src="{{ $dish->image ? (str_starts_with($dish->image, '/images/') ? asset($dish->image) : asset('storage/' . $dish->image)) : asset('images/butter-chicken.jpg') }}"
+                        alt="{{ $dish->name }}" loading="lazy" decoding="async">
+                    <div class="dish-copy">
+                        @if ($dish->origin)<span class="dish-origin">{{ $dish->origin }}</span>@endif
+                        <h2>{{ $dish->name }}</h2>
+                        <p>{{ $dish->description }}</p>
+                        <strong class="dish-price">R$ {{ number_format($dish->price, 2, ',', '.') }}</strong>
+
+                        @auth
+                            @if (auth()->user()->role !== 'admin')
+                                <div class="dish-actions">
+                                    <form method="POST" action="/cardapios/orders">
+                                        @csrf
+                                        <input type="hidden" name="dish_id" value="{{ $dish->id }}">
+                                        <label>Quantidade
+                                            <input type="number" name="quantity" min="1" max="20" value="1">
+                                        </label>
+                                        <button type="submit" class="primary-button">Fazer pedido</button>
+                                    </form>
+                                    <form method="POST" action="/cardapios/reviews" class="review-form">
+                                        @csrf
+                                        <input type="hidden" name="dish_id" value="{{ $dish->id }}">
+                                        <label>Avaliação
+                                            <select name="rating">
+                                                <option value="5">5 - Excelente</option>
+                                                <option value="4">4 - Muito bom</option>
+                                                <option value="3">3 - Bom</option>
+                                                <option value="2">2 - Regular</option>
+                                                <option value="1">1 - Ruim</option>
+                                            </select>
+                                        </label>
+                                        <label>Comentário<textarea name="comment" rows="2"></textarea></label>
+                                        <button type="submit" class="secondary-button">Avaliar</button>
+                                    </form>
+                                </div>
+                            @endif
+                        @else
+                            <a href="/" class="secondary-button dish-login">Entre para avaliar ou pedir</a>
+                        @endauth
+                    </div>
+                </article>
+            @endforeach
         </section>
     </main>
 </body>

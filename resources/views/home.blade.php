@@ -17,12 +17,13 @@
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="/" aria-label="Renascer's Menu">
+        <a class="brand" href="{{ route('login') }}" aria-label="Renascer's Menu">
             <span class="brand-mark">R</span>
             <span>Renascer's <strong>Menu</strong></span>
         </a>
         <nav class="header-actions">
             <a class="header-link" href="{{ route('cardapios') }}">Cardápios</a>
+            <a class="header-link" href="{{ route('participantes') }}">Participantes</a>
             <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Tema escuro</button>
         </nav>
     </header>

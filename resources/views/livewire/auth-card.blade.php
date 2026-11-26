@@ -13,13 +13,12 @@
             </div>
             <div>
                 <label for="login-password">Senha</label>
-                <input id="login-password" type="password" wire:model="password" placeholder="Sua senha" autocomplete="current-password">
+                <div class="password-field">
+                    <input id="login-password" type="password" wire:model="password" placeholder="Sua senha" autocomplete="current-password">
+                    <button type="button" class="password-toggle" data-password-toggle="login-password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+                </div>
                 @error('password') <span class="field-error">{{ $message }}</span> @enderror
             </div>
-            <label class="remember">
-                <input type="checkbox" wire:model="remember">
-                Manter sessão ativa
-            </label>
             <button type="submit" class="primary-button" wire:loading.attr="disabled">
                 <span wire:loading.remove>Entrar no painel</span>
                 <span wire:loading>Entrando...</span>

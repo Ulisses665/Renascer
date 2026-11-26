@@ -10,12 +10,20 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_root_page_redirects_visitors_to_login(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200)
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_the_login_page_is_available(): void
+    {
+        $response = $this->get(route('login'));
+
+        $response->assertOk()
             ->assertSee('Renascer', false)
+            ->assertSee('Acesse sua conta')
             ->assertSee('data-theme-toggle', false);
     }
 

